@@ -4,6 +4,8 @@ Image transformations, patterns, typography, 3D, distortions, experiments. Whate
 
 Most of these tools exist because I needed them. Some are one-offs, some keep growing. Take what you like, change it, make something of your own.
 
+**Try them live, nothing to install:** [Halftone](https://kreatronika.com/klab/halftone/) · [Patterns](https://kreatronika.com/klab/patterns/) · [all of K-LAB](https://kreatronika.com/klab)
+
 ## Tools
 
 Halftone and Patterns started with a motorcycle suit I was designing: I needed a quick way to prototype the graphics for it. They turned out to be so much fun that I took them a bit further.
@@ -16,7 +18,7 @@ Halftone and Patterns started with a motorcycle suit I was designing: I needed a
 
 Turns a gradient into a vector halftone: dots, squares, diamonds, hexagons or lines. Drop in an SVG logo and it blends into the raster, or clears a space in it. Exports SVG and PNG, and an exported file can be loaded back with all its settings.
 
-**[Open Halftone](https://kreatronika.com/klab/halftone/)**
+**[▶ Live demo: Halftone](https://kreatronika.com/klab/halftone/)**
 
 ### Patterns
 
@@ -24,7 +26,7 @@ Turns a gradient into a vector halftone: dots, squares, diamonds, hexagons or li
 
 Makes a seamless pattern from one SVG motif, set on a grid or scattered. Shuffle the size, rotation and position until it looks right, then export one tile as SVG or PNG.
 
-**[Open Patterns](https://kreatronika.com/klab/patterns/)**
+**[▶ Live demo: Patterns](https://kreatronika.com/klab/patterns/)**
 
 ## Who makes this, and how
 
