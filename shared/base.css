@@ -1,0 +1,19 @@
+/* The type and ground every tool page starts from. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/instrument-sans/400.css';
+@import '@fontsource/instrument-sans/500.css';
+@import '@fontsource/instrument-sans/600.css';
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: var(--c-paper);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--line-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-head); font-stretch: 125%; font-weight: 300; letter-spacing: -0.01em; margin: 0; color: var(--c-ink); }
+a { color: inherit; }

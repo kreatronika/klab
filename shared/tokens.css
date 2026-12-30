@@ -1,0 +1,21 @@
+/* Colours, type and motion shared by every tool. The UI kit's own tokens are in ui/ui.css. */
+:root {
+  --c-paper: #f0f0f0;
+  --c-light: #ffffff;
+  /* Headings in full ink, running text a step softer, secondary text a step below that. */
+  --c-ink: #0a0a0a;
+  --c-text: #2b2b2b;
+  --c-muted: #666666;
+
+  --font-head: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+  --fs-body: 1.0625rem;
+  --line-body: 24px;
+
+  --dur-fast: 150ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; }
+}

@@ -1,0 +1,19 @@
+/* The halftone generator's own parts; the page layout is in shared/tool/tool.css. */
+
+/* ---- curve editor ---------------------------------------------------------------------------- */
+
+.ht-curve-graph {
+  display: block; width: 100%; height: auto;
+  border-radius: var(--ui-radius); background-color: var(--ui-field);
+  touch-action: none; cursor: crosshair; user-select: none;
+}
+.ht-curve-grid { fill: none; stroke: var(--ui-track); stroke-width: 1; }
+.ht-curve-area { fill: color-mix(in srgb, var(--ui-ink) 10%, transparent); stroke: none; }
+.ht-curve-line { fill: none; stroke: var(--ui-ink); stroke-width: 2; stroke-linejoin: round; }
+.ht-curve-pt { fill: var(--ui-surface); stroke: var(--ui-ink); stroke-width: 2; cursor: grab; }
+.ht-curve-pt:hover, .ht-curve-pt.is-selected { fill: var(--ui-ink); }
+.ht-curve-graph:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 2px; }
+.ht-curve-graph:focus:not(:focus-visible) { outline: none; }
+.ht-curve-caption { display: flex; justify-content: space-between; font-size: var(--ui-fs-xs); line-height: 16px; color: var(--ui-muted); }
+.ht-curve-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.ht-curve-presets .ui-btn { height: 28px; padding: 0 4px; font-size: var(--ui-fs-xs); }

@@ -1,0 +1,70 @@
+/* A generator page: the artwork fills the stage on a neutral ground; the panel floats on the right.
+   Shared by the halftone and pattern tools. */
+:root { --tool-panel-w: 320px; --tool-edge: 16px; }
+
+html, body { height: 100%; }
+body { overflow: hidden; background: #e9e9e9; color: var(--ui-text); }
+[hidden] { display: none !important; }
+
+.tool-stage {
+  position: fixed; inset: 32px calc(var(--tool-panel-w) + var(--tool-edge)) 0 0;
+  display: grid; place-items: center;
+}
+.tool-canvas { display: block; box-shadow: 0 24px 60px -12px rgb(16 20 28 / 0.22); cursor: grab; touch-action: none; }
+.tool-canvas:active { cursor: grabbing; }
+
+/* The title sits on the centre line of a 40px row,
+   so it is at the same place in every tool. */
+.tool-top { position: fixed; z-index: 10; top: var(--tool-edge); left: var(--tool-edge); display: flex; align-items: center; min-height: 40px; }
+.tool-title { font-size: var(--ui-fs); font-weight: 600; letter-spacing: 0.06em; color: var(--ui-ink); }
+.tool-title a { font-weight: 700; color: inherit; text-decoration: none; }
+.tool-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.tool-panel {
+  position: fixed; z-index: 20;
+  top: var(--tool-edge); right: var(--tool-edge); bottom: var(--tool-edge); width: var(--tool-panel-w);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.tool-panel-body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--ui-space-1) calc(var(--ui-space-3) - var(--ui-scroll-w)) var(--ui-space-2) var(--ui-space-3);
+  scrollbar-gutter: stable;
+}
+.tool-group { display: grid; gap: var(--ui-space-2); min-width: 0; }
+.tool-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* The copyright line: last in the panel, small and quiet. */
+.tool-copyright { margin: var(--ui-space-3) 0 var(--ui-space-1); font-size: var(--ui-fs-s); color: var(--ui-text); }
+.tool-status { margin: 0; font-size: var(--ui-fs-s); line-height: 18px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+
+/* A setting's reset: beside its name, there only while the value is off its default, seen on hover. */
+.tool-name { display: flex; align-items: center; gap: var(--ui-space-1); min-width: 0; }
+.tool-set > .ui-label, .tool-panel .ui-color.tool-set > .ui-label { flex: none; }
+.tool-set > .ui-field-head { align-items: center; }
+.tool-reset {
+  flex: none; display: grid; place-items: center; width: 14px; height: 14px;
+  margin: 0 auto 0 0; padding: 0; border: 0; border-radius: var(--ui-radius-s);
+  background: none; color: var(--ui-text); cursor: pointer;
+  opacity: 0; transition: opacity 120ms;
+}
+.tool-reset .ui-icon { display: grid; width: 10px; height: 10px; }
+/* Colour rows: name on the left, hex and swatch at the right edge. */
+.tool-panel .ui-color > .ui-value { margin-left: auto; }
+.tool-panel .ui-color > .tool-reset { margin-right: 0; }
+
+/* Section headers: an icon before the title. The icon is drawn at its own size (a 16px grid at
+   16px, so its strokes stay on the pixels) and is as high as the title's line. Draw header icons
+   with the ink centred on y = 8, the middle of the capitals beside them. */
+.tool-head { display: inline-flex; align-items: center; gap: 8px; }
+.tool-head .ui-icon { display: grid; width: 16px; height: 16px; }
+.tool-set:hover .tool-reset, .tool-set:focus-within .tool-reset { opacity: 1; }
+.tool-reset:hover { color: var(--ui-ink); background-color: var(--ui-field); }
+.tool-reset:focus-visible { opacity: 1; outline: 2px solid var(--ui-focus); outline-offset: 1px; }
+@media (hover: none) { .tool-reset { opacity: 1; } }
+
+/* Five shapes do not fit one row: three to a row. */
+.tool-wrap .ui-seg:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); row-gap: 4px; }
+
+@media (max-width: 899.98px) {
+  .tool-stage { inset: 0 0 50svh 0; }
+  .tool-panel { top: 50svh; left: var(--tool-edge); width: auto; }
+}

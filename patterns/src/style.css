@@ -1,0 +1,7 @@
+/* The pattern generator's own parts; the page layout is in shared/tool/tool.css. */
+
+.tool-canvas { cursor: default; }
+/* Four grid types: two to a row. */
+.pt-two .ui-seg { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); row-gap: 4px; }
+/* On a phone the tile starts under the title, not behind it. */
+@media (max-width: 899.98px) { .tool-stage { top: 32px; } }

@@ -1,0 +1,558 @@
+/* K-lab UI kit: soft floating cards with flat controls on neutral tokens (shared/tokens.css).
+   Floating surfaces (panels, popovers, toasts) are white cards with a generous radius on one large, very soft, low drop
+   shadow; no borders, no hairlines, no bevels. Inside a card the controls are flat: fields, wells and
+   secondary buttons are light grey fills; the chosen option and the primary button are solid ink
+   (the brand has no accent colour); a control reads by its fill, never by a shadow. No glass, blur or
+   loud colour: the artwork is the spectacle. 8px steps. Focus: a 2px ink ring.
+   Import once per page, after shared/base.css. `[data-ui-theme="dark"]` on an ancestor swaps the
+   --ui-* tokens; `[data-ui-theme="light"]` switches back inside it. */
+
+:root,
+[data-ui-theme='light'] {
+  --ui-surface: #ffffff;          /* floating cards */
+  --ui-field: #f3f3f3;            /* flat controls on a card: fields, wells, secondary buttons */
+  --ui-field-hover: #ebebeb;
+  --ui-field-press: #e2e2e2;
+  --ui-track: #dedede;            /* slider and switch tracks (off) */
+  --ui-track-hover: #d2d2d2;
+  --ui-text: var(--c-text);
+  --ui-ink: var(--c-ink);
+  --ui-ink-hover: #2a2a2a;
+  --ui-muted: #5e5e5e;            /* 6.4:1 on the card, 5.8:1 on a fill */
+  --ui-on-ink: var(--c-light);
+  --ui-error: #a8261b;            /* 6.4:1 on the card */
+  --ui-focus: var(--c-ink);
+  --ui-float-shade: rgb(16 20 28 / 0.13);
+  --ui-float-shade-s: rgb(16 20 28 / 0.14);
+  --ui-knob-shade: rgb(16 20 28 / 0.28);
+  color-scheme: light;
+}
+
+[data-ui-theme='dark'] {
+  --ui-surface: #1a1a1a;
+  --ui-field: #262626;
+  --ui-field-hover: #2f2f2f;
+  --ui-field-press: #383838;
+  --ui-track: #3a3a3a;
+  --ui-track-hover: #464646;
+  --ui-text: #e4e4e4;
+  --ui-ink: #fafafa;
+  --ui-ink-hover: #dcdcdc;
+  --ui-muted: #a3a3a3;            /* 7.3:1 on the card, 6.5:1 on a fill */
+  --ui-on-ink: #0a0a0a;
+  --ui-error: #ff8f80;
+  --ui-focus: #fafafa;
+  --ui-float-shade: rgb(0 0 0 / 0.45);
+  --ui-float-shade-s: rgb(0 0 0 / 0.5);
+  --ui-knob-shade: rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+:root,
+[data-ui-theme] {
+  /* Floating cards: one large, very soft drop shadow (small floats: a tighter one). */
+  --ui-float: 0 24px 60px -12px var(--ui-float-shade);
+  --ui-float-s: 0 8px 24px -8px var(--ui-float-shade-s);
+}
+
+:root {
+  --ui-radius: 10px;   /* controls */
+  --ui-radius-s: 8px;  /* segments, swatches */
+  --ui-radius-l: 20px; /* floating cards */
+  --ui-space-0: 4px;
+  --ui-space-1: 8px;
+  --ui-space-2: 16px;
+  --ui-space-3: 24px;
+  --ui-space-4: 32px;
+  --ui-control-h: 36px;
+  --ui-fs: 0.875rem;   /* 14px: controls */
+  --ui-fs-s: 0.8125rem; /* 13px: labels, values */
+  --ui-fs-xs: 0.75rem;  /* 12px: hints */
+  --ui-fs-caps: 0.6875rem; /* 11px: uppercase section titles */
+  --ui-dur: var(--dur-fast);
+  --ui-move: 200ms;    /* things that change place or size: tabs, panels, menus (0 with reduced motion) */
+  --ui-ease: var(--ease);
+}
+
+/* ---- shared ---------------------------------------------------------------------------------- */
+
+.ui-panel {
+  border-radius: var(--ui-radius-l);
+  background-color: var(--ui-surface);
+  box-shadow: var(--ui-float);
+  color: var(--ui-text);
+  font-family: var(--font-body);
+  font-size: var(--ui-fs);
+  line-height: 1.4;
+}
+
+/* Scrolling inside a floating card (and anything marked .ui-scroll): a thin pill, inset from the
+   card's edge and clear of its rounded corners, shown only while the pointer or the focus is in
+   the scroller, fading in and out (the colour is a registered property, so it can be animated and
+   the bar inherits it). A scroller takes the bar's width, --ui-scroll-w, off its padding on that
+   side and keeps the gutter (scrollbar-gutter: stable), so both sides stay equal. */
+@property --ui-scroll-thumb { syntax: '<color>'; inherits: true; initial-value: transparent; }
+:root { --ui-scroll-w: 12px; }
+.ui-scroll, .ui-panel { --ui-scroll-thumb: transparent; transition: --ui-scroll-thumb 240ms var(--ui-ease, ease); }
+:is(.ui-scroll, .ui-panel):is(:hover, :focus-within) { --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink) 22%, transparent); }
+:is(.ui-scroll, .ui-panel, .ui-panel *)::-webkit-scrollbar { width: var(--ui-scroll-w); height: var(--ui-scroll-w); }
+:is(.ui-scroll, .ui-panel, .ui-panel *)::-webkit-scrollbar-track { margin: 12px; background: transparent; }
+:is(.ui-scroll, .ui-panel, .ui-panel *)::-webkit-scrollbar-corner { background: transparent; }
+:is(.ui-scroll, .ui-panel, .ui-panel *)::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 4px solid transparent; border-radius: 999px;
+  background-color: var(--ui-scroll-thumb); background-clip: content-box;
+}
+:is(.ui-scroll, .ui-panel, .ui-panel *)::-webkit-scrollbar-thumb:hover,
+:is(.ui-scroll, .ui-panel, .ui-panel *)::-webkit-scrollbar-thumb:active { background-color: color-mix(in srgb, var(--ui-ink) 45%, transparent); }
+/* Without the pseudo-elements (Firefox): the standard thin bar, in the same colours. */
+@supports not selector(::-webkit-scrollbar) {
+  .ui-scroll, .ui-panel, .ui-panel * { scrollbar-width: thin; scrollbar-color: var(--ui-scroll-thumb) transparent; }
+}
+@media (hover: none) {
+  :root { --ui-scroll-w: 0px; }
+  .ui-scroll, .ui-panel { --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink) 22%, transparent); }
+}
+
+.ui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ui-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+.ui-icon > svg { width: 100%; height: 100%; }
+
+.ui-field { position: relative; display: grid; gap: var(--ui-space-1); min-width: 0; }
+.ui-field[hidden] { display: none; }
+.ui-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-1); }
+/* Text rows are a whole number of pixels high (18px, not 1.4 x 13px = 18.2px): a fraction here adds
+   up down the panel, and everything below lands between pixels, where text snaps and icons blur. */
+.ui-label { font-size: var(--ui-fs-s); line-height: 18px; font-weight: 500; color: var(--ui-text); }
+.ui-value { font-size: var(--ui-fs-s); line-height: 18px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.ui-error { margin: 0; font-size: var(--ui-fs-s); line-height: 18px; color: var(--ui-error); }
+
+/* Focus: a 2px ring just outside the control (nothing is clipped, so it is never hidden). */
+.ui-btn:focus-visible,
+.ui-seg-item:focus-visible,
+.ui-input:focus-visible,
+.ui-switch:focus-visible,
+.ui-swatch:focus-visible,
+.ui-range:focus-visible,
+.ui-section-title:focus-visible,
+.ui-tab:focus-visible,
+.ui-menu-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+/* ---- button ---------------------------------------------------------------------------------- */
+
+/* Flat: secondary = a light grey fill, solid = ink (primary), ghost = no fill until hovered. */
+.ui-btn[hidden] { display: none; }
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-1);
+  height: var(--ui-control-h);
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-field);
+  color: var(--ui-ink);
+  font: 500 var(--ui-fs) / 1 var(--font-body);
+  cursor: pointer;
+  transition: box-shadow var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease), color var(--ui-dur) var(--ui-ease);
+}
+.ui-btn:hover { background-color: var(--ui-field-hover); }
+.ui-btn:active { background-color: var(--ui-field-press); }
+.ui-btn[data-variant='solid'] { background-color: var(--ui-ink); color: var(--ui-on-ink); }
+.ui-btn[data-variant='solid']:hover,
+.ui-btn[data-variant='solid']:active { background-color: var(--ui-ink-hover); }
+.ui-btn[data-variant='ghost'] { background-color: transparent; }
+.ui-btn[data-variant='ghost']:hover { background-color: var(--ui-field); }
+.ui-btn[data-variant='ghost']:active { background-color: var(--ui-field-hover); }
+/* Held down (`pressed`): ink, as a chosen segment. */
+.ui-btn[aria-pressed='true'],
+.ui-btn[aria-pressed='true']:hover { background-color: var(--ui-ink); color: var(--ui-on-ink); }
+/* Disabled: faded. */
+.ui-btn:disabled,
+.ui-btn:disabled:hover,
+.ui-btn:disabled:active { opacity: 0.45; cursor: not-allowed; }
+.ui-btn:disabled:hover { background-color: var(--ui-field); }
+.ui-btn[data-variant='solid']:disabled:hover { background-color: var(--ui-ink); }
+.ui-btn[data-variant='ghost']:disabled:hover { background-color: transparent; }
+
+/* The icon answers the pointer: up a little under it, in when pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ui-btn, .ui-seg-item, .ui-tab, .ui-menu-item) > .ui-icon { transition: transform var(--ui-move) var(--ui-ease); }
+  @media (hover: hover) {
+    :is(.ui-btn[data-icon-only], .ui-seg-item, .ui-tab):hover:not(:disabled, [aria-disabled='true'], [aria-checked='true'], [aria-selected='true']) > .ui-icon { transform: translateY(-1px); }
+    .ui-menu-item:hover:enabled > .ui-icon { transform: translateX(2px); }
+  }
+  :is(.ui-btn[data-icon-only], .ui-seg-item, .ui-tab):active:not(:disabled, [aria-disabled='true']) > .ui-icon { transform: scale(0.92); }
+}
+
+/* Icon only (`iconOnly`): a square. */
+.ui-btn[data-icon-only] { width: var(--ui-control-h); padding: 0; }
+
+/* ---- popover --------------------------------------------------------------------------------- */
+
+/* A floating panel against its trigger (popover.ts places it with left/top). */
+.ui-popover { position: relative; display: inline-flex; }
+.ui-popover-panel {
+  position: fixed; inset: auto; margin: 0; border: 0;
+  width: max-content; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto;
+  padding: var(--ui-space-3);
+}
+.ui-popover-panel[popover]:not(:popover-open) { display: none; }
+/* It grows out of its trigger, and goes back a little faster (popover.ts sets the origin and the side). */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-popover-panel[popover] {
+    opacity: 0; transform: translateY(var(--from, -6px)) scale(0.98);
+    transition: --ui-scroll-thumb 240ms var(--ui-ease), opacity 120ms ease, transform 120ms ease, display 120ms allow-discrete, overlay 120ms allow-discrete;
+  }
+  .ui-popover-panel[popover]:popover-open { opacity: 1; transform: none; transition-duration: 240ms, var(--ui-move), var(--ui-move), var(--ui-move), var(--ui-move); transition-timing-function: var(--ui-ease); }
+  @starting-style { .ui-popover-panel[popover]:popover-open { opacity: 0; transform: translateY(var(--from, -6px)) scale(0.98); } }
+}
+/* Without the Popover API: shown only while open, above the page. */
+.ui-popover-panel:not([popover]):not(.is-open) { display: none; }
+.ui-popover-panel:not([popover]).is-open { z-index: 30; }
+
+/* ---- menu ------------------------------------------------------------------------------------ */
+
+/* A popover with a list of actions; its button has a chevron after the text (menu.ts). */
+.ui-menu > .ui-btn { min-width: 0; max-width: 100%; font-weight: 600; }
+.ui-menu > .ui-btn > .ui-btn-label { overflow: hidden; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.ui-menu > .ui-btn[aria-expanded='true'] { background-color: var(--ui-field); }
+.ui-menu > .ui-btn > .ui-icon:last-child { transition: transform var(--ui-move) var(--ui-ease); }
+.ui-menu > .ui-btn[aria-expanded='true'] > .ui-icon:last-child { transform: rotate(180deg); }
+.ui-menu-panel { box-sizing: border-box; width: 252px; padding: var(--ui-space-1); border-radius: 14px; }
+.ui-menu-panel > .ui-field { margin-bottom: var(--ui-space-1); }
+.ui-menu-list { display: grid; }
+.ui-menu-item {
+  display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px;
+  border: 0; border-radius: var(--ui-radius-s); background: none; color: var(--ui-ink);
+  font: 500 var(--ui-fs-s) / 1 var(--font-body); text-align: left; cursor: pointer;
+  transition: background-color var(--ui-dur) var(--ui-ease);
+}
+.ui-menu-item .ui-icon { color: var(--ui-muted); }
+.ui-menu-item:hover:enabled { background-color: var(--ui-field); }
+.ui-menu-item:focus-visible { outline-offset: -2px; }
+.ui-menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-menu-line { height: 1px; margin: 6px 10px; background-color: var(--ui-field-press); }
+
+/* ---- tabs ------------------------------------------------------------------------------------ */
+
+/* Square icons; the open one is ink, takes the rest of the row and shows its name. The ink is one pill
+   that slides to the open tab: tab `--at` of `--n` (tabs.ts). Room around the row is a margin, not padding. */
+.ui-tabs { --tab-w: 48px; position: relative; isolation: isolate; display: flex; gap: var(--ui-space-0); }
+.ui-tab-pill {
+  position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; pointer-events: none; width: calc(100% - (var(--n) - 1) * (var(--tab-w) + var(--ui-space-0))); border-radius: 12px; background-color: var(--ui-ink);
+  transform: translateX(calc(var(--at, 0) * (var(--tab-w) + var(--ui-space-0)))); transition: transform var(--ui-move) var(--ui-ease);
+}
+.ui-tab {
+  position: relative; flex: 0 0 var(--tab-w); display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-1); min-width: 0; overflow: hidden; height: 40px; padding: 0; border: 0; border-radius: 12px; background-color: var(--ui-field); color: var(--ui-muted);
+  font: 600 var(--ui-fs-s) / 1 var(--font-body); white-space: nowrap; cursor: pointer;
+  transition: flex-grow var(--ui-move) var(--ui-ease), color var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease);
+}
+.ui-tab > * { position: relative; z-index: 2; }
+.ui-tab .ui-icon { width: 18px; height: 18px; }
+.ui-tab:hover { background-color: var(--ui-field-hover); color: var(--ui-ink); }
+.ui-tab[aria-selected='true'],
+.ui-tab[aria-selected='true']:hover { flex-grow: 1; background-color: transparent; color: var(--ui-on-ink); }
+.ui-tab:not([aria-selected='true']) .ui-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ui-tab-panel[hidden] { display: none; }
+
+/* ---- segmented ------------------------------------------------------------------------------- */
+
+/* A light grey track; the options are plain text on it, the chosen one on a solid ink pill, which slides
+   to it from the last one, under the words (segmented.ts). */
+.ui-seg {
+  isolation: isolate;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--ui-space-0);
+  padding: var(--ui-space-0);
+  border-radius: calc(var(--ui-radius-s) + var(--ui-space-0));
+  background-color: var(--ui-field);
+}
+.ui-seg-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-0);
+  min-width: 0;
+  height: calc(var(--ui-control-h) - 2 * var(--ui-space-0));
+  padding: 0 var(--ui-space-1);
+  border: 0;
+  border-radius: var(--ui-radius-s);
+  background: transparent;
+  color: var(--ui-muted);
+  font: 500 var(--ui-fs-s) / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease);
+}
+.ui-seg-item > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.ui-seg-item:hover { color: var(--ui-ink); background-color: var(--ui-field-hover); }
+.ui-seg-item[aria-checked='true'],
+.ui-seg-item[aria-checked='true']:hover {
+  background-color: transparent;
+  color: var(--ui-on-ink);
+  font-weight: 600;
+}
+.ui-seg-item[aria-checked='true']::before { content: ''; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 100%; border-radius: inherit; background-color: var(--ui-ink); }
+.ui-seg-item:disabled:hover,
+:disabled .ui-seg-item:hover { background-color: transparent; color: var(--ui-muted); }
+
+/* ---- slider ---------------------------------------------------------------------------------- */
+
+/* A thin flat track, ink up to the value; a small round white thumb on a soft shadow. */
+.ui-range {
+  --ui-track-h: 4px;
+  --ui-thumb: 16px;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--ui-track-h);
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ui-range::-webkit-slider-runnable-track {
+  height: var(--ui-track-h);
+  border-radius: var(--ui-track-h);
+  background: linear-gradient(to right, var(--ui-ink) var(--ui-fill, 0%), var(--ui-track) var(--ui-fill, 0%));
+}
+.ui-range::-moz-range-track { height: var(--ui-track-h); border-radius: var(--ui-track-h); background: var(--ui-track); }
+.ui-range::-moz-range-progress { height: var(--ui-track-h); border-radius: var(--ui-track-h); background: var(--ui-ink); }
+.ui-range::-webkit-slider-thumb {
+  width: var(--ui-thumb);
+  height: var(--ui-thumb);
+  margin-top: calc((var(--ui-track-h) - var(--ui-thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px var(--ui-knob-shade), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+  appearance: none;
+  -webkit-appearance: none;
+  transition: transform var(--ui-dur) var(--ui-ease);
+}
+.ui-range::-moz-range-thumb {
+  width: var(--ui-thumb);
+  height: var(--ui-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px var(--ui-knob-shade), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+.ui-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.ui-range:disabled::-webkit-slider-runnable-track { background: var(--ui-track); }
+.ui-range:disabled::-moz-range-progress { background: var(--ui-track); }
+
+/* ---- toggle ---------------------------------------------------------------------------------- */
+
+.ui-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); min-height: var(--ui-control-h); }
+.ui-toggle > .ui-label { cursor: pointer; }
+/* A flat track with a white knob; on, the track is solid ink. The knob crosses in --ui-move on a
+   curve that is slow at both ends (the kit's own ease does nine tenths of 16px in three frames,
+   which reads as a jump), and it widens under the finger, so the press is seen before the move. */
+.ui-switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--ui-track);
+  cursor: pointer;
+  transition: background-color var(--ui-move) var(--ui-ease);
+}
+.ui-switch:hover { background-color: var(--ui-track-hover); }
+.ui-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px var(--ui-knob-shade);
+  transition: transform var(--ui-move) cubic-bezier(0.45, 0, 0.25, 1), width var(--ui-dur) var(--ui-ease);
+}
+.ui-switch:active .ui-switch-knob { width: 22px; }
+.ui-switch[aria-checked='true']:active .ui-switch-knob { transform: translateX(12px); }
+.ui-switch[aria-checked='true'],
+.ui-switch[aria-checked='true']:hover { background-color: var(--ui-ink); }
+.ui-switch[aria-checked='true'] .ui-switch-knob { transform: translateX(16px); }
+[data-ui-theme='dark'] .ui-switch:not([aria-checked='true']) .ui-switch-knob { background-color: #9a9a9a; }
+[data-ui-theme='dark'] .ui-switch[aria-checked='true'] .ui-switch-knob { background-color: #0a0a0a; box-shadow: none; }
+
+/* ---- section --------------------------------------------------------------------------------- */
+
+/* Sections are separated by space, not lines; titles are small muted capitals. The title's line is
+   16px, the height of an icon, so an icon beside it (shared/tool's iconSection) shares its centre
+   line on whole pixels. */
+.ui-section + .ui-section { margin-top: var(--ui-space-1); }
+.ui-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  border-radius: var(--ui-radius-s);
+  color: var(--ui-muted);
+  font: 700 var(--ui-fs-caps) / 16px var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--ui-dur) var(--ui-ease);
+}
+.ui-section-title:hover { color: var(--ui-ink); }
+.ui-section-title::-webkit-details-marker { display: none; }
+.ui-section-title::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-right: 3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--ui-dur) var(--ui-ease);
+}
+.ui-section[open] > .ui-section-title::after { transform: translateY(1px) rotate(-135deg); }
+.ui-section-body { display: grid; gap: var(--ui-space-2); padding-bottom: var(--ui-space-3); }
+/* It opens and closes by its height, where the browser can. */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-section { interpolate-size: allow-keywords; }
+    .ui-section::details-content { height: 0; overflow-y: clip; transition: height var(--ui-move) var(--ui-ease), content-visibility var(--ui-move) allow-discrete; }
+    .ui-section[open]::details-content { height: auto; }
+  }
+}
+
+/* ---- text field ------------------------------------------------------------------------------ */
+
+.ui-input {
+  width: 100%;
+  height: var(--ui-control-h);
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-field);
+  color: var(--ui-ink);
+  font: 400 var(--ui-fs) / 1 var(--font-body);
+  transition: background-color var(--ui-dur) var(--ui-ease);
+}
+.ui-input::placeholder { color: var(--ui-muted); }
+.ui-input:hover { background-color: var(--ui-field-hover); }
+.ui-input:disabled { background-color: var(--ui-field); }
+
+/* ---- colour field ---------------------------------------------------------------------------- */
+
+.ui-color { display: flex; align-items: center; gap: var(--ui-space-1); min-height: var(--ui-control-h); }
+.ui-color > .ui-label { flex: 1; }
+.ui-swatch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-s);
+  background: var(--ui-field);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background-color var(--ui-dur) var(--ui-ease);
+}
+.ui-swatch:hover { background-color: var(--ui-field-hover); }
+.ui-swatch::-webkit-color-swatch-wrapper { padding: 4px; }
+.ui-swatch::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.ui-swatch::-moz-color-swatch { border: 0; border-radius: 5px; }
+
+/* ---- dropzone -------------------------------------------------------------------------------- */
+
+/* A flat light grey well; a shade darker while hovered, outlined in ink while a file is over it. */
+.ui-drop {
+  display: grid;
+  gap: var(--ui-space-0);
+  justify-items: center;
+  padding: var(--ui-space-3) var(--ui-space-2);
+  border: 0;
+  border-radius: 14px;
+  background-color: var(--ui-field);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--ui-dur) var(--ui-ease), box-shadow var(--ui-dur) var(--ui-ease);
+}
+.ui-drop:hover { background-color: var(--ui-field-hover); }
+.ui-drop[data-over] { background-color: var(--ui-field-press); box-shadow: inset 0 0 0 2px var(--ui-ink); }
+.ui-field[data-error] .ui-drop { box-shadow: inset 0 0 0 1.5px var(--ui-error); }
+.ui-visually-hidden:focus-visible + .ui-drop { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.ui-drop-label { color: var(--ui-ink); font-weight: 500; font-size: var(--ui-fs); line-height: 20px; }
+.ui-drop-hint { color: var(--ui-muted); font-size: var(--ui-fs-xs); line-height: 16px; }
+:disabled .ui-drop:hover { background-color: var(--ui-field); }
+
+/* ---- toast ----------------------------------------------------------------------------------- */
+
+/* A floating pill. */
+.ui-toast {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: var(--ui-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  max-width: min(480px, calc(100vw - 2 * var(--ui-space-2)));
+  padding: 12px 20px;
+  border-radius: 999px;
+  background-color: var(--ui-surface);
+  box-shadow: var(--ui-float);
+  color: var(--ui-ink);
+  font: 500 var(--ui-fs) / 1.4 var(--font-body);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity var(--ui-dur) var(--ui-ease), transform var(--ui-dur) var(--ui-ease);
+}
+.ui-toast:empty { padding: 0; }
+.ui-toast[data-visible] { opacity: 1; transform: translate(-50%, 0); }
+.ui-toast[data-tone='error'] { color: var(--ui-error); }
+.ui-toast[data-tone='error']::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background-color: currentColor; }
+
+/* ---- confirm dialog (confirm.ts) ------------------------------------------------------------- */
+
+/* A floating card over a dimmed page; no border, no blur. */
+.ui-dialog {
+  border: 0;
+  padding: var(--ui-space-3);
+  width: min(360px, calc(100vw - 2 * var(--ui-space-3)));
+  max-width: none;
+}
+.ui-dialog[data-wide] { width: min(880px, calc(100vw - 2 * var(--ui-space-2))); max-height: calc(100dvh - 2 * var(--ui-space-2)); box-sizing: border-box; overflow-y: auto; }
+.ui-dialog::backdrop { background-color: rgb(10 10 10 / 0.18); }
+[data-ui-theme='dark'] .ui-dialog::backdrop { background-color: rgb(0 0 0 / 0.45); }
+.ui-dialog[open] { animation: ui-dialog-in var(--ui-dur) var(--ui-ease); }
+@keyframes ui-dialog-in { from { opacity: 0; transform: translateY(6px); } }
+.ui-dialog-title { margin: 0 0 var(--ui-space-1); font-family: var(--font-head); font-size: 1.125rem; line-height: 24px; font-weight: 600; color: var(--ui-text); }
+.ui-dialog-message { margin: 0 0 var(--ui-space-3); line-height: 20px; color: var(--ui-muted); }
+.ui-dialog-actions { display: flex; justify-content: flex-end; gap: var(--ui-space-1); }
+
+/* ---- reduced motion -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ui-dur: 0ms; --ui-move: 0ms; }
+  [class^='ui-'],
+  [class*=' ui-'],
+  [class^='ui-']::before,
+  [class^='ui-']::after,
+  .ui-range::-webkit-slider-thumb { transition: none !important; animation: none !important; }
+}
